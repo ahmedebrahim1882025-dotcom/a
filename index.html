@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تطبيق صلي على محمد - التكرار الذكي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { 
+            --primary-blue: #1d3557; 
+            --accent-gold: #ffd700; 
+            --bg-gradient: linear-gradient(to bottom, #fdfcfb 0%, #e2d1c3 40%, #ffffff 100%);
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --text-main: #1e3a8a;
+        }
+
+        body.dark-mode {
+            --bg-gradient: linear-gradient(to bottom, #0f172a 0%, #1e293b 100%);
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --text-main: #f1f5f9;
+        }
+
+        body { font-family: 'Tajawal', sans-serif; background-color: #000; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; transition: 0.5s; }
+        
+        .phone-frame { 
+            width: 100%; 
+            max-width: 420px; 
+            height: 100%; 
+            background: #fff; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+        }
+
+        body.dark-mode .phone-frame { background: #0f172a; border-color: #334155; }
+
+        @media (min-width: 640px) { 
+            .phone-frame { border-radius: 40px; border: 12px solid #1a1a1a; height: 90vh; } 
+        }
+
+        .app-content { 
+            flex: 1; 
+            background: var(--bg-gradient); 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            padding-top: 30px;
+            transition: background 0.5s;
+        }
+
+        .islamic-pattern { 
+            position: absolute; 
+            inset: 0; 
+            opacity: 0.04; 
+            background-image: url('https://www.transparenttextures.com/patterns/arabesque.png'); 
+            pointer-events: none; 
+        }
+
+        body.dark-mode .islamic-pattern { opacity: 0.1; filter: invert(1); }
+
+        .main-card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(15px); 
+            border-radius: 35px 35px 0 0; 
+            padding: 25px 20px; 
+            text-align: center; 
+            flex: 1; 
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.05); 
+            z-index: 10; 
+            transition: 0.5s;
+        }
+
+        .timer-btn { 
+            background: #ffffff; 
+            color: #457b9d; 
+            border: 1.5px solid #a8dadc; 
+            border-radius: 18px; 
+            padding: 12px; 
+            font-weight: 700; 
+            transition: all 0.2s; 
+        }
+
+        body.dark-mode .timer-btn { background: #334155; color: #cbd5e1; border-color: #475569; }
+
+        .timer-btn.active { 
+            background: linear-gradient(135deg, #457b9d, #1d3557); 
+            color: white; 
+            border-color: transparent; 
+        }
+
+        .play-btn-circle { 
+            width: 170px; 
+            height: 170px; 
+            background: radial-gradient(circle, #2a6f97 0%, #013a63 100%); 
+            border-radius: 50%; 
+            margin: 30px auto; 
+            border: 6px solid var(--accent-gold); 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            color: white; 
+            cursor: pointer; 
+            box-shadow: 0 15px 35px rgba(1, 58, 99, 0.3); 
+            position: relative; 
+        }
+
+        .play-btn-circle.active { 
+            background: radial-gradient(circle, #2a9d8f, #264653); 
+            animation: pulse-ring 2s infinite; 
+        }
+
+        @keyframes pulse-ring { 
+            0% { box-shadow: 0 0 0 0 rgba(42, 157, 143, 0.5); } 
+            70% { box-shadow: 0 0 0 20px rgba(42, 157, 143, 0); } 
+            100% { box-shadow: 0 0 0 0 rgba(42, 157, 143, 0); } 
+        }
+
+        .night-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            cursor: pointer;
+            padding: 10px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="light-mode">
+
+    <div class="phone-frame">
+        <div class="app-content">
+            <div class="islamic-pattern"></div>
+            
+            <div class="night-toggle" onclick="toggleNightMode()">
+                <i id="mode-icon" data-lucide="moon" class="text-blue-900 dark:text-yellow-400"></i>
+            </div>
+
+            <div class="pt-8 pb-10 text-center relative">
+                <h1 class="text-4xl font-bold mb-2 transition-colors duration-500" style="font-family: 'Amiri', serif; color: var(--text-main);">صَلِّ عَلَى مُحَمَّد ﷺ</h1>
+                <p id="full-date" class="text-sm text-gray-500 dark:text-gray-400">تحميل...</p>
+                <div class="absolute top-4 left-6 opacity-80">
+                    <img src="https://img.icons8.com/color/96/lantern.png" class="w-12 h-12" alt="فانوس">
+                </div>
+            </div>
+
+            <div class="main-card">
+                <div class="mb-4">
+                    <button onclick="requestPermission()" id="perm-btn" class="text-[10px] bg-blue-100 text-blue-700 px-3 py-1 rounded-full">تفعيل التنبيهات للعمل المستمر 🔒</button>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <button class="timer-btn" data-time="5" onclick="selectTime(5, this)">5 دقيقة</button>
+                    <button class="timer-btn" data-time="10" onclick="selectTime(10, this)">10 دقيقة</button>
+                    <button class="timer-btn" data-time="30" onclick="selectTime(30, this)">30 دقيقة</button>
+                    <button class="timer-btn" data-time="60" onclick="selectTime(60, this)">1 ساعة</button>
+                </div>
+
+                <div id="action-button" class="play-btn-circle" onclick="toggleTimer()">
+                    <span id="btn-text-main" class="text-2xl font-bold">تشغيل</span>
+                    <span id="timer-display" class="text-lg opacity-90">0:00</span>
+                    <i id="btn-icon" data-lucide="play" class="mt-2 fill-current"></i>
+                </div>
+                
+                <div class="mt-4 flex flex-col items-center gap-2 text-xs text-blue-600 font-bold">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        <span>البرنامج يبدأ بالصوت ثم العد التلقائي</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الملف الصوتي -->
+    <audio id="reminder-audio" preload="auto">
+        <source src="salat.mp3" type="audio/mpeg">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        lucide.createIcons();
+        let timeLeft = 0;
+        let timerId = null;
+        let isRunning = false;
+        let selectedMins = 0;
+        let wakeLock = null;
+        const audio = document.getElementById('reminder-audio');
+
+        // الربط الذكي: عند انتهاء الملف الصوتي، يبدأ العداد التنازلي فوراً
+        audio.onended = () => {
+            if (isRunning) {
+                console.log("Audio finished. Starting countdown cycle...");
+                startNewCountdownCycle();
+            }
+        };
+
+        window.onload = () => {
+            const now = new Date();
+            document.getElementById('full-date').textContent = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            const lastMins = localStorage.getItem('selectedMins');
+            if (lastMins) {
+                selectedMins = parseInt(lastMins);
+                document.querySelectorAll('.timer-btn').forEach(btn => {
+                    if (parseInt(btn.dataset.time) === selectedMins) btn.classList.add('active');
+                });
+                timeLeft = selectedMins * 60;
+                updateTimerUI();
+            }
+        };
+
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) { console.log("WakeLock error"); }
+        }
+
+        function toggleNightMode() {
+            document.body.classList.toggle('dark-mode');
+            const icon = document.getElementById('mode-icon');
+            icon.setAttribute('data-lucide', document.body.classList.contains('dark-mode') ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        function requestPermission() {
+            Notification.requestPermission().then(perm => { 
+                if (perm === 'granted') document.getElementById('perm-btn').style.display = 'none'; 
+            });
+        }
+
+        function selectTime(mins, element) {
+            stopTimer(); 
+            document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('active'));
+            element.classList.add('active');
+            selectedMins = mins;
+            localStorage.setItem('selectedMins', mins);
+            timeLeft = mins * 60;
+            updateTimerUI();
+        }
+
+        function updateTimerUI() {
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            document.getElementById('timer-display').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+        }
+
+        async function toggleTimer() {
+            if (selectedMins <= 0) return alert("يرجى اختيار الوقت أولاً");
+            
+            if (!isRunning) {
+                await requestWakeLock();
+                isRunning = true;
+                
+                // التعديل: عند النقر على تشغيل، ينطق الملف الصوتي أولاً
+                playAudioAndControlUI();
+            } else {
+                stopTimer();
+            }
+        }
+
+        function playAudioAndControlUI() {
+            document.getElementById('action-button').classList.add('active');
+            document.getElementById('btn-text-main').textContent = "إيقاف";
+            document.getElementById('btn-icon').setAttribute('data-lucide', 'pause');
+            lucide.createIcons();
+
+            // تشغيل الصوت فوراً عند الضغط
+            audio.play().catch(e => {
+                console.log("Play failed, starting countdown anyway");
+                startNewCountdownCycle(); // لو فشل الصوت لسبب ما، ابدأ العداد
+            });
+            
+            // ملاحظة: العداد سيبدأ تلقائياً فور انتهاء هذا الصوت عبر حدث audio.onended
+        }
+
+        function startNewCountdownCycle() {
+            if (!isRunning) return;
+            
+            // تصفير الوقت للبدء من جديد
+            timeLeft = selectedMins * 60;
+            updateTimerUI();
+
+            if (timerId) clearInterval(timerId);
+            
+            timerId = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateTimerUI();
+                } else {
+                    handleTimerEnd();
+                }
+            }, 1000);
+        }
+
+        function handleTimerEnd() {
+            clearInterval(timerId);
+            timerId = null;
+            
+            // تشغيل الصوت عند انتهاء التايمر
+            audio.play().catch(e => console.log("Audio play blocked"));
+
+            if (Notification.permission === 'granted') {
+                new Notification("صلي على محمد ﷺ", { icon: "https://img.icons8.com/color/96/lantern.png" });
+            }
+            
+            // العداد سيعيد نفسه تلقائياً فور انتهاء الصوت عبر audio.onended
+        }
+
+        function stopTimer() {
+            clearInterval(timerId);
+            timerId = null;
+            isRunning = false;
+            audio.pause();
+            audio.currentTime = 0;
+            document.getElementById('action-button').classList.remove('active');
+            document.getElementById('btn-text-main').textContent = "تشغيل";
+            document.getElementById('btn-icon').setAttribute('data-lucide', 'play');
+            timeLeft = selectedMins * 60;
+            updateTimerUI();
+            lucide.createIcons();
+            if (wakeLock) { wakeLock.release(); wakeLock = null; }
+        }
+    </script>
+</body>
+</html>
